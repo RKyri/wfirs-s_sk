@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WFIRS-S | Škála funkčných oslabení Weissovej (sebaposudzovacia verzia)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Arimo:wght@700;800&display=swap');
+
+    body { font-family:'Plus Jakarta Sans',sans-serif; background:#fafafa; color:#18181b; }
+    .heading-font { font-family:'Arimo',sans-serif; }
+
+    .clinical-table { width:100%; border-collapse:separate; border-spacing:0; border:1px solid #e4e4e7; background:#fff; border-radius:14px; overflow:hidden; }
+    .clinical-table th, .clinical-table td { border-bottom:1px solid #f1f1f2; border-right:1px solid #f1f1f2; padding:9px; vertical-align:middle; }
+    .clinical-table th:last-child, .clinical-table td:last-child { border-right:none; }
+    .clinical-table th { background:#fafafa; font-family:'Arimo',sans-serif; font-weight:700; text-align:center; font-size:0.62rem; text-transform:uppercase; letter-spacing:0.06em; color:#71717a; padding:11px 4px; line-height:1.2; }
+
+    .domain-header td { padding:14px 16px !important; font-weight:800; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; border-bottom:1px solid #e4e4e7 !important; }
+
+    .option-label {
+        transition:all .15s ease; cursor:pointer; border:1px solid #e4e4e7; display:flex; align-items:center; justify-content:center;
+        width:30px; height:30px; margin:0 auto; border-radius:8px; background:#fff; font-weight:800; font-size:.72rem; color:#3f3f46;
+    }
+    .option-input:checked + .option-label { background:#18181b !important; color:#fff !important; border-color:#18181b !important; box-shadow:0 3px 8px rgba(0,0,0,.15); }
+    .option-label.na-label { font-size:.6rem; color:#a1a1aa; }
+    .option-input:checked + .na-label { background:#a1a1aa !important; color:#fff !important; border-color:#a1a1aa !important; }
+
+    .question-row.error-highlight { background:#fef2f2 !important; }
+
+    .domain-bar-track { height:10px; border-radius:5px; background:#f1f1f2; position:relative; overflow:hidden; }
+    .domain-bar-fill { height:100%; border-radius:5px; transition:width .6s cubic-bezier(.34,1.56,.64,1); }
+    .domain-bar-threshold { position:absolute; top:-3px; width:2px; height:16px; background:#18181b; left:50%; }
+
+    .badge-pill { display:inline-block; padding:.28rem .8rem; border-radius:.6rem; font-size:.6rem; font-weight:800; text-transform:uppercase; letter-spacing:.05em; border-width:1px; }
+    .badge-impaired { background:#fef2f2; color:#b91c1c; border-color:#fecaca; }
+    .badge-ok { background:#f0fdf4; color:#15803d; border-color:#bbf7d0; }
+    .badge-neutral { background:#f4f4f5; color:#52525b; border-color:#e4e4e7; }
+
+    .result-card { background:#fff; border:1px solid #ececec; border-radius:1.4rem; padding:1.4rem; }
+    .info-card { background:#fafafa; border:1px solid #ececec; border-radius:1.2rem; padding:1.4rem; }
+
+    input[type=text], input[type=date] { border:1px solid #e4e4e7; border-radius:.8rem; padding:.55rem .9rem; font-size:.85rem; font-weight:600; outline:none; transition:.15s; }
+    input[type=text]:focus, input[type=date]:focus { border-color:#18181b; box-shadow:0 0 0 3px rgba(24,24,27,.06); }
+
+    .toggle-btn { padding:.5rem 1.1rem; border-radius:.7rem; font-size:.62rem; font-weight:800; text-transform:uppercase; letter-spacing:.06em; border:1px solid #e4e4e7; background:#fff; color:#71717a; cursor:pointer; transition:.15s; }
+    .toggle-btn.active { background:#18181b; color:#fff; border-color:#18181b; }
+
+    .check-chip { display:flex; align-items:center; gap:.4rem; font-size:.78rem; font-weight:600; color:#3f3f46; cursor:pointer; }
+    .check-chip input { width:15px; height:15px; accent-color:#18181b; }
+
+    @media print {
+        .no-print { display:none !important; }
+        body { background:#fff; padding:0; }
+        .print-container { border:none !important; max-width:100% !important; width:100% !important; padding:0 !important; box-shadow:none !important; }
+        .clinical-table { border:1px solid #000; border-radius:0; }
+        .clinical-table th, .clinical-table td { border-color:#000; }
+        .result-card, .info-card { box-shadow:none !important; border:1px solid #d4d4d8 !important; break-inside:avoid; }
+        .option-input:checked + .option-label, .option-input:checked + .na-label {
+            background:#000 !important; color:#fff !important; border-color:#000 !important;
+            -webkit-print-color-adjust:exact; print-color-adjust:exact;
+        }
+        #quiz-section.print-force-show, #setup-section.print-force-show { display:block !important; }
+        .page-break-before { page-break-before:always; }
+        .avoid-break { break-inside:avoid; }
+    }
+</style>
+</head>
+<body class="p-0 md:p-6 lg:p-10">
+
+<div class="max-w-5xl mx-auto bg-white md:rounded-[2rem] overflow-hidden border border-zinc-200 print-container">
+
+    <!-- Header -->
+    <header class="px-8 md:px-10 py-8 border-b border-zinc-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+        <div>
+            <div class="flex items-center gap-3 mb-1">
+                <span class="bg-zinc-900 text-white text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-widest">Sebaposudzovacia škála</span>
+                <h1 class="heading-font text-2xl md:text-3xl font-black uppercase tracking-tight text-zinc-900 leading-none">WFIRS-S</h1>
+            </div>
+            <p class="text-zinc-400 font-medium text-xs italic tracking-wide">Škála funkčných oslabení Weissovej – Weiss Functional Impairment Rating Scale (Self-Report)</p>
+        </div>
+        <div class="no-print">
+            <div class="bg-zinc-100 p-1 rounded-xl flex text-[10px] font-black">
+                <button onclick="setGender('male')" id="btn-male" class="toggle-btn active">Muž</button>
+                <button onclick="setGender('female')" id="btn-female" class="toggle-btn">Žena</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Setup -->
+    <div id="setup-section" class="px-8 md:px-10 py-6 border-b border-zinc-100 bg-zinc-50/40 space-y-5">
+        <div class="grid md:grid-cols-3 gap-5">
+            <div class="space-y-1">
+                <label class="text-[9px] font-black uppercase text-zinc-400 tracking-widest">Meno / identifikátor</label>
+                <input type="text" id="client_name" class="w-full" placeholder="Meno alebo ID...">
+            </div>
+            <div class="space-y-1">
+                <label class="text-[9px] font-black uppercase text-zinc-400 tracking-widest">Dátum narodenia (voliteľné)</label>
+                <input type="text" id="client_dob" class="w-full" placeholder="DD. MM. RRRR">
+            </div>
+            <div class="space-y-1">
+                <label class="text-[9px] font-black uppercase text-zinc-400 tracking-widest">Dátum vyplnenia</label>
+                <p id="current_date_display" class="font-bold text-zinc-800 text-sm py-2"></p>
+            </div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-6">
+            <div class="space-y-2">
+                <label class="text-[9px] font-black uppercase text-zinc-400 tracking-widest">Práca</label>
+                <div class="flex flex-wrap gap-4">
+                    <label class="check-chip"><input type="checkbox" id="work_fulltime"> Plný úväzok</label>
+                    <label class="check-chip"><input type="checkbox" id="work_parttime"> Čiastočný úväzok</label>
+                    <label class="check-chip"><input type="checkbox" id="work_other_check"> Iné:</label>
+                    <input type="text" id="work_other_text" class="flex-1 min-w-[100px]" placeholder="upresniť...">
+                </div>
+            </div>
+            <div class="space-y-2">
+                <label class="text-[9px] font-black uppercase text-zinc-400 tracking-widest">Štúdium</label>
+                <div class="flex flex-wrap gap-4">
+                    <label class="check-chip"><input type="checkbox" id="study_fulltime"> Denné štúdium</label>
+                    <label class="check-chip"><input type="checkbox" id="study_parttime"> Externé štúdium</label>
+                    <label class="check-chip"><input type="checkbox" id="study_other_check"> Iné:</label>
+                    <input type="text" id="study_other_text" class="flex-1 min-w-[100px]" placeholder="upresniť...">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz -->
+    <div id="quiz-section" class="p-6 md:p-10">
+        <div class="mb-8 p-6 bg-zinc-50 border border-zinc-100 rounded-2xl flex gap-4 items-start no-print">
+            <i class="bi bi-info-circle-fill text-zinc-400 text-lg mt-0.5"></i>
+            <div class="text-[13px] text-zinc-600 leading-relaxed font-medium">
+                <p class="font-bold mb-1 uppercase tracking-wide text-[11px] text-zinc-800">Inštrukcie</p>
+                <p>Zakrúžkujte (zvoľte) číslo, ktoré najlepšie popisuje, ako vaše emocionálne problémy alebo problémy so správaním ovplyvnili každú položku <strong>za posledný mesiac</strong>. Ak sa položka na vás nevzťahuje, zvoľte možnosť „Neviem".</p>
+            </div>
+        </div>
+
+        <form id="wfirsForm">
+            <div id="domainsContainer" class="space-y-8"></div>
+
+            <div class="mt-12 text-center no-print">
+                <button type="button" onclick="evaluateWFIRS()" class="bg-zinc-900 text-white px-14 py-4 rounded-2xl font-black text-base uppercase tracking-tight hover:bg-black hover:scale-[1.02] transition-all shadow-xl flex items-center gap-3 mx-auto">
+                    <i class="bi bi-calculator"></i> Vyhodnotiť dotazník
+                </button>
+                <p id="progress-info" class="text-[10px] font-black text-zinc-400 uppercase tracking-widest mt-4"></p>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results -->
+    <div id="results-section" class="hidden p-6 md:p-10">
+
+        <div class="grid md:grid-cols-3 gap-4 mb-8 pb-8 border-b border-zinc-100 text-sm">
+            <div><span class="block text-[9px] font-black uppercase text-zinc-400 tracking-widest mb-1">Klient</span><span id="outClientName" class="font-bold text-zinc-800">—</span></div>
+            <div><span class="block text-[9px] font-black uppercase text-zinc-400 tracking-widest mb-1">Dátum vyplnenia</span><span id="outDate" class="font-bold text-zinc-800">—</span></div>
+            <div><span class="block text-[9px] font-black uppercase text-zinc-400 tracking-widest mb-1">Status</span><span id="outStatus" class="font-bold text-zinc-800">—</span></div>
+        </div>
+
+        <!-- Overall summary -->
+        <div class="grid lg:grid-cols-12 gap-6 mb-8">
+            <div class="lg:col-span-4">
+                <div class="bg-zinc-900 text-white p-8 rounded-[1.8rem] h-full flex flex-col justify-center">
+                    <span class="text-[9px] font-black uppercase text-zinc-400 tracking-widest mb-3 block">Celkové skóre</span>
+                    <div class="flex items-baseline gap-2 mb-1">
+                        <span id="resTotalScore" class="text-6xl font-black tracking-tighter">0</span>
+                        <span id="resTotalMax" class="text-lg text-zinc-500 font-bold">/ 207</span>
+                    </div>
+                    <p class="text-[11px] text-zinc-400 mb-5">Priemerné skóre (všetky domény): <span id="resGrandMean" class="text-white font-bold">–</span></p>
+                    <div class="border-t border-zinc-700 pt-4">
+                        <span class="text-[9px] font-black uppercase text-zinc-400 tracking-widest block mb-1">Položky hodnotené 2 alebo 3</span>
+                        <span id="resCount23" class="text-2xl font-black">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="lg:col-span-8 info-card flex flex-col justify-center">
+                <h3 class="heading-font text-[11px] font-black uppercase text-zinc-800 tracking-widest mb-3 flex items-center gap-2">
+                    <i class="bi bi-clipboard2-pulse text-zinc-400"></i> Súhrn klinického posúdenia
+                </h3>
+                <p id="resSummaryText" class="text-sm text-zinc-600 leading-relaxed"></p>
+            </div>
+        </div>
+
+        <!-- Domain profile -->
+        <div class="mb-10">
+            <h3 class="heading-font text-[11px] font-black uppercase text-zinc-800 tracking-widest mb-5 flex items-center gap-2">
+                <i class="bi bi-bar-chart-line text-zinc-400"></i> Profil funkčného oslabenia podľa oblastí
+            </h3>
+            <div id="domainCardsContainer" class="grid md:grid-cols-2 gap-4"></div>
+            <p class="text-[10px] text-zinc-400 mt-4 leading-relaxed"><i class="bi bi-dot"></i> Čierna zvislá čiara na lište označuje klinický prah priemerného skóre 1,5. Oblasť sa považuje za klinicky oslabenú, ak obsahuje aspoň 2 položky hodnotené „2", aspoň 1 položku hodnotenú „3", alebo ak jej priemerné skóre presahuje 1,5.</p>
+        </div>
+
+        <!-- Detailed table -->
+        <div class="mb-10">
+            <h3 class="heading-font text-[11px] font-black uppercase text-zinc-800 tracking-widest mb-4 flex items-center gap-2">
+                <i class="bi bi-table text-zinc-400"></i> Podrobné výsledky podľa oblastí
+            </h3>
+            <div class="overflow-x-auto">
+            <table class="clinical-table text-sm">
+                <thead>
+                    <tr>
+                        <th class="text-left pl-4">Oblasť</th>
+                        <th>Súčet skóre</th>
+                        <th>Priemerné skóre</th>
+                        <th>Položky „2"</th>
+                        <th>Položky „3"</th>
+                        <th>Zodpovedané / Spolu</th>
+                        <th>Záver</th>
+                    </tr>
+                </thead>
+                <tbody id="resultsTableBody"></tbody>
+            </table>
+            </div>
+        </div>
+
+        <!-- Psychometric info -->
+        <div class="mb-10 info-card avoid-break">
+            <h3 class="heading-font text-[11px] font-black uppercase text-zinc-800 tracking-widest mb-4 flex items-center gap-2">
+                <i class="bi bi-journal-text text-zinc-400"></i> O škále a jej psychometrických vlastnostiach
+            </h3>
+            <div class="text-[12.5px] text-zinc-600 leading-relaxed space-y-3">
+                <p><strong class="text-zinc-800">Skórovanie.</strong> Nástroj používa Likertovu škálu, pričom akákoľvek položka hodnotená 2 alebo 3 sa považuje za klinicky oslabenú. Škálu možno vyhodnotiť podľa celkového skóre alebo vytvorením priemerného skóre (celkové skóre / počet položiek) pre každú oblasť, s vynechaním položiek označených ako „neviem"/neaplikovateľné. Na klinické účely (definícia oslabenia podľa DSM-IV) sa oblasť považuje za oslabenú, ak obsahuje aspoň dve položky hodnotené 2, jednu položku hodnotenú 3, alebo ak jej priemerné skóre presahuje 1,5.</p>
+                <p><strong class="text-zinc-800">Validita a reliabilita.</strong> Škála bola psychometricky validizovaná s vnútornou konzistenciou &gt; 0,8 pre každú oblasť aj pre škálu ako celok. Vykazuje strednú konvergentnú validitu (0,6) s inými nástrojmi hodnotenia fungovania (napr. Columbia Impairment Scale a Global Assessment of Functioning – GAF) a strednú diskriminačnú validitu (0,4) voči symptómovým škálam pred liečbou (napr. ADHD-Rating Scale) a kvalite života (CHIP). Doménová štruktúra bola potvrdená faktorovou analýzou, hoci oblasť školského fungovania sa ďalej delí na učenie a správanie.</p>
+                <p><strong class="text-zinc-800">Citlivosť na zmenu.</strong> Škála je vysoko citlivá na zmenu v priebehu liečby a významne koreluje so zmenou v symptómoch ADHD (40 % zmeny) aj s celkovou psychopatológiou. Každý bod na Likertovej škále reprezentuje približne jednu smerodajnú odchýlku (SD). Zmena celkového skóre o 13 bodov sa považuje za významné zlepšenie (približne 0,5 SD); typická zmena dosiahnutá liečbou predstavuje jednu celú SD.</p>
+                <p><strong class="text-zinc-800">Normatívna poznámka k rizikovému správaniu.</strong> Priemerné skóre v oblasti rizikového správania je u detí približne 0,5, u adolescentov sa zvyšuje na približne 1 – pri interpretácii tejto oblasti je preto potrebné zohľadniť vek klienta.</p>
+                <p class="text-[11px] text-zinc-400 italic pt-2 border-t border-zinc-200">Zdroj: Weiss, M. D. (2000). Weiss Functional Impairment Rating Scale. University of British Columbia. Slovenský preklad položiek podľa poskytnutého podkladu; anglický zdroj a validizačné údaje podľa CADDRA (Canadian ADHD Resource Alliance), verzia október 2011.</p>
+            </div>
+        </div>
+
+        <!-- Clinical caution -->
+        <div class="mb-10 bg-amber-50 border border-amber-100 rounded-2xl p-5 text-[12px] text-amber-800 leading-relaxed">
+            <i class="bi bi-exclamation-triangle-fill"></i> WFIRS-S je skríningový a monitorovací nástroj funkčného fungovania a nenahrádza komplexné klinické vyšetrenie. Výsledky je potrebné interpretovať v kontexte anamnézy, iných klinických údajov a symptómových škál (napr. ASRS, WURS-25).
+        </div>
+
+        <!-- Responses archive -->
+        <div class="mb-10 page-break-before">
+            <h3 class="heading-font text-[11px] font-black uppercase text-zinc-800 tracking-widest mb-4 flex items-center gap-2">
+                <i class="bi bi-list-check text-zinc-400"></i> Odpovede klienta
+            </h3>
+            <div id="responsesArchiveContainer" class="space-y-6"></div>
+        </div>
+
+        <div class="flex flex-col md:flex-row justify-between items-center gap-6 pt-10 border-t border-zinc-100 no-print">
+            <button type="button" onclick="resetQuiz()" class="text-zinc-400 hover:text-zinc-900 font-black text-xs uppercase tracking-widest flex items-center gap-2 transition-all">
+                <i class="bi bi-arrow-clockwise text-lg"></i> Nový dotazník
+            </button>
+            <div class="flex flex-wrap gap-4 justify-center">
+                <button onclick="window.print()" class="bg-white border border-zinc-200 text-zinc-700 px-6 py-3.5 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-zinc-50 transition-all flex items-center gap-2">
+                    <i class="bi bi-file-earmark-pdf"></i> Uložiť ako PDF
+                </button>
+                <button onclick="printFullForm()" class="bg-white border border-zinc-300 text-zinc-800 px-6 py-3.5 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-zinc-50 transition-all flex items-center gap-2">
+                    <i class="bi bi-file-earmark-ruled"></i> Tlačiť dotazník s odpoveďami
+                </button>
+                <button onclick="editAnswers()" class="bg-zinc-900 text-white px-6 py-3.5 rounded-2xl font-black text-sm uppercase tracking-widest hover:bg-black transition-all flex items-center gap-2">
+                    Upraviť odpovede
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer: copyright -->
+    <footer class="px-8 md:px-10 py-8 border-t border-zinc-100 bg-zinc-50/60 text-[10.5px] text-zinc-400 leading-relaxed">
+        <p class="mb-2"><strong class="text-zinc-500">Autorské práva.</strong> WFIRS podlieha autorským právam University of British Columbia (2000). Nástroj je voľne dostupný na podporu jeho používania a možno ho kopírovať bez povolenia, musí však zostať v pôvodnej, nezmenenej podobe, aby sa zachovala jeho integrita. Za obsah škály zodpovedajú výhradne jej autori.</p>
+        <p class="mb-1"><strong class="text-zinc-500">Autorka:</strong> Margaret D. Weiss, MD, PhD, FRCP(C) — Clinic Head, Provincial ADHD Program; Clinical Professor, University of British Columbia</p>
+        <p>Box 178, 4500 Oak St., Department of Psychiatry, Children's and Women's Health Centre, Room P-229 · Tel: 604 875 2738 · Fax: 604 875 2099 · Email: mweiss@cw.bc.ca</p>
+        <p class="mt-3 text-center uppercase tracking-[0.3em] text-zinc-300 text-[9px]">WFIRS-S • Slovenská neoficiálna verzia • Weiss Functional Impairment Rating Scale – Self Report</p>
+    </footer>
+</div>
+
+<script>
+    let currentGender = 'male';
+
+    // 7 domains, 69 items total — Slovak translation reconciled against the English
+    // CADDRA WFIRS-S source (Weiss, 2000; CADDRA Oct 2011) to correct PDF ligature
+    // artifacts (e.g. "^"/"Y" standing in for "ti") found in the supplied Slovak sheet.
+    const domains = [
+        {
+            key: 'A', name: 'Rodina', color: '#fecdd3', textColor: '#9f1239',
+            items: [
+                "Problémy s rodinou.",
+                "Problémy s partnerom/partnerkou.",
+                "Spoliehanie sa na iných, že urobia veci za vás.",
+                "Spôsobovanie hádok v rodine.",
+                "Vytváranie problémov počas rodinnej spoločnej činnosti / zábavy.",
+                "Problémy so starostlivosťou o rodinu.",
+                "Problémy pri balansovaní vašich potrieb s potrebami vašej rodiny.",
+                "Problémy so stratou sebakontroly v prítomnosti rodiny."
+            ]
+        },
+        {
+            key: 'B', name: 'Práca', color: '#bfdbfe', textColor: '#1e40af',
+            items: [
+                "Problémy pri plnení vyžadovaných povinností.",
+                "Problémy s efektívnym vykonávaním vašej práce.",
+                "Problémy s vaším nadriadeným.",
+                "Problémy udržať si prácu.",
+                "Prepustenie z práce.",
+                "Problémy pri práci v tíme.",
+                "Problémy s dochádzkou.",
+                "Problémy s meškaním.",
+                "Problémy pri prijímaní nových úloh.",
+                "Problémy pri napĺňaní vášho potenciálu.",
+                "Problémy pri formálnom hodnotení."
+            ]
+        },
+        {
+            key: 'C', name: 'Škola', color: '#bbf7d0', textColor: '#166534',
+            items: [
+                "Problémy s písaním poznámok.",
+                "Problémy pri plnení úloh a povinností.",
+                "Problémy pri efektívnom vykonávaní vašej práce.",
+                "Problémy s učiteľmi.",
+                "Problémy s vedením školy.",
+                "Problémy pri plnení minimálnych požiadaviek na zotrvanie v štúdiu.",
+                "Problémy s dochádzkou.",
+                "Problémy s meškaním.",
+                "Problémy s využívaním svojho potenciálu.",
+                "Problémy s nekonzistentnými známkami."
+            ]
+        },
+        {
+            key: 'D', name: 'Životné zručnosti', color: '#ddd6fe', textColor: '#5b21b6',
+            items: [
+                "Nadmerné alebo nevhodné používanie internetu, videohier, telefónu, TV.",
+                "Problémy s udržiavaním prijateľného vzhľadu.",
+                "Problémy s prípravou na odchod z domu.",
+                "Problémy dostať sa do postele.",
+                "Problémy so stravovaním.",
+                "Problémy v intímnom živote.",
+                "Problémy so spánkom.",
+                "Úraz alebo zranenie.",
+                "Vyhýbanie sa fyzickému cvičeniu.",
+                "Problémy s dodržiavaním pravidelných stretnutí s lekárom.",
+                "Problémy s dodržiavaním domácich prác.",
+                "Problémy s manažmentom financií."
+            ]
+        },
+        {
+            key: 'E', name: 'Sebaobraz', color: '#fde68a', textColor: '#92400e',
+            items: [
+                "Zlý pocit zo seba.",
+                { m: "Pocit frustrácie sám zo seba.", f: "Pocit frustrácie sama zo seba." },
+                "Pocit skľúčenosti.",
+                "Necítite sa spokojní so svojím životom.",
+                "Pocit nekompetentnosti."
+            ]
+        },
+        {
+            key: 'F', name: 'Sociálna oblasť', color: '#a5f3fc', textColor: '#155e75',
+            items: [
+                "Dostávanie sa do konfliktných situácií a hádok.",
+                "Problém spolupracovať.",
+                "Problém vychádzať s ľuďmi.",
+                "Problémy baviť sa s inými ľuďmi.",
+                "Problémy s účasťou na koníčkoch a voľnočasových aktivitách.",
+                "Problémy s nadväzovaním priateľstiev.",
+                "Problémy udržať si priateľov.",
+                "Hovorenie nevhodných vecí.",
+                "Sťažnosti od susedov."
+            ]
+        },
+        {
+            key: 'G', name: 'Rizikové správanie', color: '#fecaca', textColor: '#991b1b',
+            items: [
+                "Agresívna jazda za volantom.",
+                "Venovanie sa iným činnostiam počas jazdy.",
+                "Emocionálne výbuchy za volantom.",
+                "Rozbitie alebo poškodenie vecí.",
+                "Nezákonné konanie.",
+                "Mať opletačky s políciou.",
+                "Fajčenie cigariet.",
+                "Fajčenie marihuany.",
+                "Pitie alkoholu.",
+                "Užívanie \"pouličných\" drog.",
+                "Sex bez ochrany (antikoncepcia, kondóm).",
+                "Sexuálne nevhodné správanie.",
+                "Fyzická agresivita.",
+                "Verbálna agresivita."
+            ]
+        }
+    ];
+
+    function itemText(item) {
+        if (typeof item === 'string') return item;
+        return currentGender === 'male' ? item.m : item.f;
+    }
+
+    function totalItemCount() {
+        return domains.reduce((s, d) => s + d.items.length, 0);
+    }
+
+    function setGender(g) {
+        currentGender = g;
+        document.getElementById('btn-male').classList.toggle('active', g === 'male');
+        document.getElementById('btn-female').classList.toggle('active', g === 'female');
+
+        const formData = new FormData(document.getElementById('wfirsForm'));
+        renderDomains();
+        for (let [key, val] of formData.entries()) {
+            const radio = document.querySelector(`input[name="${key}"][value="${val}"]`);
+            if (radio) radio.checked = true;
+        }
+        checkProgress();
+    }
+
+    function renderDomains() {
+        const container = document.getElementById('domainsContainer');
+        container.innerHTML = "";
+
+        domains.forEach(domain => {
+            const wrap = document.createElement('div');
+            wrap.className = "overflow-x-auto";
+            wrap.innerHTML = `
+                <table class="clinical-table text-sm">
+                    <thead>
+                        <tr class="domain-header" style="background:${domain.color}22;">
+                            <td colspan="6" style="color:${domain.textColor};">
+                                <span class="inline-block w-2.5 h-2.5 rounded-full mr-2" style="background:${domain.color};"></span>${domain.key}. ${domain.name}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th class="text-left pl-6 w-[46%]">Položka</th>
+                            <th class="w-[10.8%]">Nikdy</th>
+                            <th class="w-[10.8%]">Občas</th>
+                            <th class="w-[10.8%]">Často</th>
+                            <th class="w-[10.8%]">Vždy</th>
+                            <th class="w-[10.8%]">Neviem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${domain.items.map((item, idx) => {
+                            const qid = `${domain.key}_${idx + 1}`;
+                            return `
+                            <tr id="q-row-${qid}" class="question-row transition-colors">
+                                <td class="pl-6 py-2">
+                                    <div class="flex items-start gap-3">
+                                        <span class="text-[9px] font-black text-zinc-300 mt-1">${idx + 1}.</span>
+                                        <span class="text-[12px] font-bold text-zinc-800 leading-tight">${itemText(item)}</span>
+                                    </div>
+                                </td>
+                                ${[0, 1, 2, 3].map(v => `
+                                    <td class="text-center p-1">
+                                        <label class="block">
+                                            <input type="radio" name="q_${qid}" value="${v}" class="option-input hidden" onchange="onValueChange('${qid}')" required>
+                                            <div class="option-label"><span>${v}</span></div>
+                                        </label>
+                                    </td>
+                                `).join('')}
+                                <td class="text-center p-1">
+                                    <label class="block">
+                                        <input type="radio" name="q_${qid}" value="na" class="option-input hidden" onchange="onValueChange('${qid}')" required>
+                                        <div class="option-label na-label"><span>–</span></div>
+                                    </label>
+                                </td>
+                            </tr>`;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+            container.appendChild(wrap);
+        });
+    }
+
+    function onValueChange(qid) {
+        document.getElementById(`q-row-${qid}`).classList.remove('error-highlight');
+        checkProgress();
+    }
+
+    function checkProgress() {
+        const answered = Array.from(new FormData(document.getElementById('wfirsForm')).keys()).length;
+        const total = totalItemCount();
+        const info = document.getElementById('progress-info');
+        if (answered < total) {
+            info.innerText = `Vyplnené: ${answered} / ${total}`;
+            info.className = "text-[10px] font-black text-zinc-400 uppercase tracking-widest mt-4 animate-pulse";
+        } else {
+            info.innerText = `Dotazník je kompletne vyplnený`;
+            info.className = "text-[10px] font-black text-emerald-500 uppercase tracking-widest mt-4";
+        }
+    }
+
+    function evaluateWFIRS() {
+        const form = document.getElementById('wfirsForm');
+        const formData = new FormData(form);
+
+        const allQids = [];
+        domains.forEach(d => d.items.forEach((_, idx) => allQids.push(`${d.key}_${idx + 1}`)));
+        const answeredQids = Array.from(formData.keys()).map(k => k.replace('q_', ''));
+        const missing = allQids.filter(id => !answeredQids.includes(id));
+
+        if (missing.length > 0) {
+            missing.forEach(id => document.getElementById(`q-row-${id}`)?.classList.add('error-highlight'));
+            document.getElementById(`q-row-${missing[0]}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+
+        // --- Scoring per domain ---
+        const domainResults = {};
+        let grandTotal = 0, grandCount23 = 0, grandAnswered = 0;
+        const responsesByDomain = {};
+
+        domains.forEach(domain => {
+            const values = [];
+            const responses = [];
+            domain.items.forEach((item, idx) => {
+                const qid = `${domain.key}_${idx + 1}`;
+                const raw = formData.get(`q_${qid}`);
+                responses.push({ text: itemText(item), value: raw });
+                if (raw !== 'na') values.push(parseInt(raw));
+            });
+            responsesByDomain[domain.key] = responses;
+
+            const count2 = values.filter(v => v === 2).length;
+            const count3 = values.filter(v => v === 3).length;
+            const rawTotal = values.reduce((a, b) => a + b, 0);
+            const answeredN = values.length;
+            const mean = answeredN > 0 ? rawTotal / answeredN : null;
+            const impaired = count2 >= 2 || count3 >= 1 || (mean !== null && mean > 1.5);
+
+            domainResults[domain.key] = {
+                rawTotal, mean, count2, count3, count23: count2 + count3,
+                answeredN, totalN: domain.items.length, impaired
+            };
+
+            grandTotal += rawTotal;
+            grandCount23 += (count2 + count3);
+            grandAnswered += answeredN;
+        });
+
+        const grandMean = grandAnswered > 0 ? grandTotal / grandAnswered : null;
+        const maxPossible = totalItemCount() * 3;
+
+        // --- Header info ---
+        const clientName = document.getElementById('client_name').value.trim() || "Neuvedené";
+        const dateStr = new Date().toLocaleDateString('sk-SK');
+        const workParts = [];
+        if (document.getElementById('work_fulltime').checked) workParts.push('práca na plný úväzok');
+        if (document.getElementById('work_parttime').checked) workParts.push('práca na čiastočný úväzok');
+        if (document.getElementById('work_other_check').checked) workParts.push(document.getElementById('work_other_text').value.trim() || 'iná forma práce');
+        const studyParts = [];
+        if (document.getElementById('study_fulltime').checked) studyParts.push('denné štúdium');
+        if (document.getElementById('study_parttime').checked) studyParts.push('externé štúdium');
+        if (document.getElementById('study_other_check').checked) studyParts.push(document.getElementById('study_other_text').value.trim() || 'iná forma štúdia');
+        const statusStr = [...workParts, ...studyParts].join(', ') || '—';
+
+        document.getElementById('outClientName').innerText = clientName;
+        document.getElementById('outDate').innerText = dateStr;
+        document.getElementById('outStatus').innerText = statusStr;
+
+        document.getElementById('quiz-section').classList.add('hidden');
+        document.getElementById('setup-section').classList.add('hidden');
+        document.getElementById('results-section').classList.remove('hidden');
+        window.scrollTo(0, 0);
+
+        document.getElementById('resTotalScore').innerText = grandTotal;
+        document.getElementById('resTotalMax').innerText = `/ ${maxPossible}`;
+        document.getElementById('resGrandMean').innerText = grandMean !== null ? grandMean.toFixed(2) : '—';
+        document.getElementById('resCount23').innerText = grandCount23;
+
+        // --- Summary text ---
+        const impairedDomains = domains.filter(d => domainResults[d.key].impaired);
+        let summary;
+        if (impairedDomains.length === 0) {
+            summary = `Vo výsledkoch neboli identifikované oblasti spĺňajúce kritérium klinicky významného funkčného oslabenia. Celkové skóre dosiahlo ${grandTotal} bodov (priemer ${grandMean !== null ? grandMean.toFixed(2) : '—'} na položku).`;
+        } else {
+            summary = `Klinicky významné funkčné oslabenie bolo identifikované v ${impairedDomains.length === 1 ? 'nasledujúcej oblasti' : 'nasledujúcich oblastiach'}: <strong>${impairedDomains.map(d => d.name).join(', ')}</strong>. Celkové skóre dosiahlo ${grandTotal} bodov (priemer ${grandMean !== null ? grandMean.toFixed(2) : '—'} na položku).`;
+        }
+        document.getElementById('resSummaryText').innerHTML = summary;
+
+        // --- Domain cards ---
+        document.getElementById('domainCardsContainer').innerHTML = domains.map(d => {
+            const r = domainResults[d.key];
+            const pct = r.mean !== null ? Math.min(100, (r.mean / 3) * 100) : 0;
+            return `
+                <div class="result-card">
+                    <div class="flex justify-between items-start mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="inline-block w-2.5 h-2.5 rounded-full" style="background:${d.color};"></span>
+                            <span class="font-black text-sm text-zinc-800">${d.name}</span>
+                        </div>
+                        <span class="badge-pill ${r.impaired ? 'badge-impaired' : 'badge-ok'}">${r.impaired ? 'Oslabenie' : 'Bez oslabenia'}</span>
+                    </div>
+                    <div class="flex justify-between text-[11px] font-bold text-zinc-500 mb-1">
+                        <span>Priemer: ${r.mean !== null ? r.mean.toFixed(2) : '—'} / 3</span>
+                        <span>Súčet: ${r.rawTotal} · 2/3: ${r.count23} · N: ${r.answeredN}/${r.totalN}</span>
+                    </div>
+                    <div class="domain-bar-track">
+                        <div class="domain-bar-fill" style="width:${pct}%; background:${d.color};"></div>
+                        <div class="domain-bar-threshold"></div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        // --- Table ---
+        document.getElementById('resultsTableBody').innerHTML = domains.map(d => {
+            const r = domainResults[d.key];
+            return `
+                <tr>
+                    <td class="text-left pl-4 text-xs font-bold">${d.key}. ${d.name}</td>
+                    <td class="text-center">${r.rawTotal}</td>
+                    <td class="text-center">${r.mean !== null ? r.mean.toFixed(2) : '—'}</td>
+                    <td class="text-center">${r.count2}</td>
+                    <td class="text-center">${r.count3}</td>
+                    <td class="text-center">${r.answeredN}/${r.totalN}</td>
+                    <td class="text-center"><span class="badge-pill ${r.impaired ? 'badge-impaired' : 'badge-ok'}">${r.impaired ? 'Oslabenie' : 'Bez oslabenia'}</span></td>
+                </tr>
+            `;
+        }).join('') + `
+            <tr class="font-black bg-zinc-50">
+                <td class="text-left pl-4 text-xs">Celkovo</td>
+                <td class="text-center">${grandTotal}</td>
+                <td class="text-center">${grandMean !== null ? grandMean.toFixed(2) : '—'}</td>
+                <td class="text-center" colspan="2">${grandCount23} položiek 2/3</td>
+                <td class="text-center">${grandAnswered}/${totalItemCount()}</td>
+                <td class="text-center">—</td>
+            </tr>
+        `;
+
+        // --- Responses archive ---
+        document.getElementById('responsesArchiveContainer').innerHTML = domains.map(d => `
+            <div>
+                <p class="text-[10px] font-black uppercase tracking-widest mb-2" style="color:${d.textColor};">${d.key}. ${d.name}</p>
+                <table class="clinical-table text-xs">
+                    <thead>
+                        <tr>
+                            <th class="text-left pl-4 w-[46%]">Položka</th>
+                            <th>Nikdy</th><th>Občas</th><th>Často</th><th>Vždy</th><th>Neviem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${responsesByDomain[d.key].map(r => `
+                            <tr>
+                                <td class="text-left pl-4">${r.text}</td>
+                                ${['0','1','2','3','na'].map(v => `<td class="text-center ${v === r.value ? 'bg-zinc-900 text-white font-black' : ''}">${v === 'na' ? '–' : v}</td>`).join('')}
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        `).join('');
+    }
+
+    function printFullForm() {
+        const quiz = document.getElementById('quiz-section');
+        const setup = document.getElementById('setup-section');
+        quiz.classList.add('print-force-show');
+        setup.classList.add('print-force-show');
+        quiz.classList.add('page-break-before');
+        window.print();
+        setTimeout(() => {
+            quiz.classList.remove('print-force-show', 'page-break-before');
+            setup.classList.remove('print-force-show');
+        }, 500);
+    }
+
+    function editAnswers() {
+        document.getElementById('results-section').classList.add('hidden');
+        document.getElementById('quiz-section').classList.remove('hidden');
+        document.getElementById('setup-section').classList.remove('hidden');
+        window.scrollTo(0, 0);
+    }
+
+    function resetQuiz() {
+        if (confirm('Naozaj chcete začať nový dotazník? Všetky aktuálne odpovede budú vymazané.')) {
+            location.reload();
+        }
+    }
+
+    document.getElementById('current_date_display').innerText = new Date().toLocaleDateString('sk-SK');
+    renderDomains();
+</script>
+</body>
+</html>
